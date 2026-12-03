@@ -325,7 +325,7 @@ export function CustomersView({
                 <input
                   value={cMsg}
                   onChange={(e) => setCMsg(e.target.value)}
-                  placeholder="LINE / WhatsApp ID"
+                  placeholder="WhatsApp / 其他聯絡"
                   className="rounded border border-slate-300 bg-white px-2.5 py-1.5"
                 />
                 <input
@@ -536,14 +536,14 @@ export function CustomersView({
                   <input
                     value={dBrand}
                     onChange={(e) => setDBrand(e.target.value)}
-                    placeholder="品牌（如 Apple / ASUS）"
+                    placeholder="牌子（ASUS / Lenovo / Dell / 自組）"
                     className="rounded border border-slate-300 bg-white px-2.5 py-1.5"
                   />
                   <input
                     required
                     value={dModel}
                     onChange={(e) => setDModel(e.target.value)}
-                    placeholder="型號 *"
+                    placeholder="型號 / 規格 *"
                     className="rounded border border-slate-300 bg-white px-2.5 py-1.5"
                   />
                   <input
@@ -679,7 +679,7 @@ export function CustomersView({
                   rows={2}
                   value={iSummary}
                   onChange={(e) => setISummary(e.target.value)}
-                  placeholder="記錄本次溝通重點（例：已電話報價 $2,400，客戶考慮兩天）..."
+                  placeholder="記錄今次聯絡重點（例：已 WhatsApp 報價 HK$780，客人話考慮兩日）..."
                   className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
                 />
                 <div className="flex justify-end">

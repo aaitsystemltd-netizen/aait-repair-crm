@@ -17,6 +17,8 @@ import {
   normalizePhoneForWhatsApp,
 } from '../lib/format';
 import {
+  ACCESSORY_PRESETS,
+  CONDITION_PRESETS,
   DEVICE_TYPE_META,
   TICKET_STATUS_META,
   type Customer,
@@ -27,6 +29,7 @@ import {
   type TicketPriority,
   type TicketStatus,
 } from '../types/crm';
+import { ChipChecklistField, SymptomChecklistField } from './ChecklistControls';
 
 interface TicketsViewProps {
   customers: Customer[];
@@ -165,7 +168,7 @@ export function TicketsView({
           customer_id: targetCustomerId,
           device_type: newDevType,
           brand: newDevBrand.trim(),
-          model: newDevModel.trim() || '未填寫型號',
+          model: newDevModel.trim() || 'Windows 電腦',
           serial_number: newDevSerial.trim(),
           spec_notes: '',
           created_at: ts,
@@ -275,7 +278,7 @@ export function TicketsView({
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <Wrench className="h-4 w-4 text-blue-600" />
-              新維修收件登記（離線 / 線上皆可開單）
+              新收機開單（Windows 主機 / 手提電腦）
             </h3>
             <button
               type="button"
@@ -286,11 +289,11 @@ export function TicketsView({
             </button>
           </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {/* Customer Selection */}
-            <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
+          <div className="mt-4 grid gap-4 lg:grid-cols-12">
+            {/* Left: Customer & Device */}
+            <div className="space-y-2.5 rounded-xl bg-slate-50 p-3.5 text-xs lg:col-span-5">
               <div className="flex items-center justify-between font-semibold text-slate-800">
-                <span>1. 客戶資訊</span>
+                <span>1. 客戶資料</span>
                 <div className="flex gap-1 rounded-lg bg-slate-200 p-0.5">
                   <button
                     type="button"
@@ -299,7 +302,7 @@ export function TicketsView({
                       customerMode === 'existing' ? 'bg-white font-semibold shadow-xs' : ''
                     }`}
                   >
-                    舊客戶
+                    舊客
                   </button>
                   <button
                     type="button"
@@ -308,7 +311,7 @@ export function TicketsView({
                       customerMode === 'new' ? 'bg-white font-semibold shadow-xs' : ''
                     }`}
                   >
-                    新客戶
+                    新客
                   </button>
                 </div>
               </div>
@@ -343,13 +346,13 @@ export function TicketsView({
                     required
                     value={newCustPhone}
                     onChange={(e) => setNewCustPhone(e.target.value)}
-                    placeholder="聯絡電話 *"
+                    placeholder="香港電話（例 91234567）*"
                     className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
                   />
                 </div>
               )}
 
-              <div className="pt-2 font-semibold text-slate-800">2. 送修設備</div>
+              <div className="pt-1 font-semibold text-slate-800">2. 送修設備</div>
               {customerMode === 'existing' && intakeCustomerDevices.length > 0 && (
                 <select
                   value={intakeDeviceId}
@@ -361,52 +364,103 @@ export function TicketsView({
                       {d.brand} {d.model} {d.serial_number ? `(${d.serial_number})` : ''}
                     </option>
                   ))}
-                  <option value="new">+ 登記一台新設備</option>
+                  <option value="new">+ 登記一部新電腦 / 設備</option>
                 </select>
               )}
 
               {(customerMode === 'new' ||
                 intakeDeviceId === 'new' ||
                 intakeCustomerDevices.length === 0) && (
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={newDevType}
-                    onChange={(e) => setNewDevType(e.target.value as DeviceType)}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-                  >
-                    {Object.entries(DEVICE_TYPE_META).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={newDevBrand}
-                    onChange={(e) => setNewDevBrand(e.target.value)}
-                    placeholder="品牌（ASUS / Apple...）"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-                  />
-                  <input
-                    value={newDevModel}
-                    onChange={(e) => setNewDevModel(e.target.value)}
-                    placeholder="型號（如 MacBook Air M2）"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-                  />
-                  <input
-                    value={newDevSerial}
-                    onChange={(e) => setNewDevSerial(e.target.value)}
-                    placeholder="序號 S/N（選填）"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-                  />
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNewDevType('laptop')}
+                      className={`rounded-lg border py-1.5 font-semibold ${
+                        newDevType === 'laptop'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      Windows 手提電腦
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewDevType('desktop')}
+                      className={`rounded-lg border py-1.5 font-semibold ${
+                        newDevType === 'desktop'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-300 bg-white text-slate-600'
+                      }`}
+                    >
+                      Windows 桌上主機
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={newDevType}
+                      onChange={(e) => setNewDevType(e.target.value as DeviceType)}
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
+                    >
+                      {Object.entries(DEVICE_TYPE_META).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      value={newDevBrand}
+                      onChange={(e) => setNewDevBrand(e.target.value)}
+                      placeholder="牌子（ASUS / Lenovo / 自組）"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
+                    />
+                    <input
+                      value={newDevModel}
+                      onChange={(e) => setNewDevModel(e.target.value)}
+                      placeholder="型號 / CPU / 顯卡"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
+                    />
+                    <input
+                      value={newDevSerial}
+                      onChange={(e) => setNewDevSerial(e.target.value)}
+                      placeholder="機身編號 S/N（選填）"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2"
+                    />
+                  </div>
                 </div>
               )}
+
+              <div className="space-y-2.5 pt-2">
+                <ChipChecklistField
+                  label="隨附配件（可勾選）"
+                  presets={ACCESSORY_PRESETS}
+                  value={accessories}
+                  placeholder="其他配件補充（例：外置硬碟、HDMI線）"
+                  onCommit={setAccessories}
+                  commitOnType
+                />
+                <ChipChecklistField
+                  label="收機外觀檢查（可勾選）"
+                  presets={CONDITION_PRESETS}
+                  value={intakeCondition}
+                  placeholder="其他外觀 Remark（例：左下角微崩）"
+                  onCommit={setIntakeCondition}
+                  commitOnType
+                />
+                <input
+                  value={passwordHint}
+                  onChange={(e) => setPasswordHint(e.target.value)}
+                  placeholder="Windows 開機密碼 / PIN（僅內部用，不列印）"
+                  className="w-full rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2"
+                />
+              </div>
             </div>
 
-            {/* Intake Details */}
-            <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
+            {/* Right: Symptom Checkboxes */}
+            <div className="space-y-2.5 rounded-xl bg-slate-50 p-3.5 text-xs lg:col-span-7">
               <div className="flex items-center justify-between font-semibold text-slate-800">
-                <span>3. 故障與進件狀況</span>
-                <label className="inline-flex items-center gap-1.5 text-rose-700">
+                <span>3. 故障現象勾選（可多選 + Remark）*</span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-rose-700">
                   <input
                     type="checkbox"
                     checked={priority === 'urgent'}
@@ -415,31 +469,11 @@ export function TicketsView({
                   急件處理
                 </label>
               </div>
-              <textarea
-                required
-                rows={2}
+              <SymptomChecklistField
                 value={symptom}
-                onChange={(e) => setSymptom(e.target.value)}
-                placeholder="故障主訴 *（例如：無法開機、畫面閃爍、鍵盤進水）"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-              />
-              <input
-                value={intakeCondition}
-                onChange={(e) => setIntakeCondition(e.target.value)}
-                placeholder="外觀機況檢查（如：A 面刮傷、缺螺絲）"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-              />
-              <input
-                value={accessories}
-                onChange={(e) => setAccessories(e.target.value)}
-                placeholder="隨附配件（如：原廠變壓器、筆電包）"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2"
-              />
-              <input
-                value={passwordHint}
-                onChange={(e) => setPasswordHint(e.target.value)}
-                placeholder="開機密碼 / PIN（僅內部測試用，不列印於收據）"
-                className="w-full rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2"
+                onCommit={setSymptom}
+                commitOnType
+                required
               />
             </div>
           </div>
@@ -476,7 +510,7 @@ export function TicketsView({
                 className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
               >
                 <Plus className="h-3.5 w-3.5" />
-                新收件開單
+                新收機開單
               </button>
             </div>
 
@@ -486,7 +520,7 @@ export function TicketsView({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="搜尋單號、客戶、型號或故障..."
+                placeholder="搜尋單號、電話、型號或故障..."
                 className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -587,7 +621,7 @@ export function TicketsView({
         <div className="lg:col-span-7">
           {!selectedTicket ? (
             <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-500">
-              請從左側選擇一張工單，檢視檢測進度、內部成本或列印收據
+              請從左側選擇一張工單，勾選／更新故障情況、報價或列印取機收據
             </div>
           ) : (
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -610,7 +644,7 @@ export function TicketsView({
                       ` · 設備：${selectedDevice.brand} ${selectedDevice.model}`}
                   </div>
                   <div className="mt-0.5 text-[11px] text-slate-400">
-                    建立時間：{formatDateTime(selectedTicket.created_at)} · 承辦：
+                    收機時間：{formatDateTime(selectedTicket.created_at)} · 負責師傅：
                     {selectedTicket.assigned_staff_name || '—'}
                   </div>
                 </div>
@@ -640,7 +674,7 @@ export function TicketsView({
 
               {/* Status Pipeline */}
               <div>
-                <div className="mb-1.5 text-xs font-semibold text-slate-600">工單狀態流轉</div>
+                <div className="mb-1.5 text-xs font-semibold text-slate-600">工單進度</div>
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(TICKET_STATUS_META).map(([key, meta]) => (
                     <button
@@ -661,23 +695,21 @@ export function TicketsView({
                 </div>
               </div>
 
-              {/* Diagnosis & Customer-Facing Fields */}
-              <div className="grid gap-3 text-xs sm:grid-cols-2" key={selectedTicket.id}>
-                <div className="sm:col-span-2">
-                  <label className="font-semibold text-slate-700">故障主訴</label>
-                  <textarea
-                    rows={2}
-                    defaultValue={selectedTicket.symptom}
-                    onBlur={(e) =>
-                      e.target.value !== selectedTicket.symptom &&
-                      updateTicketField(selectedTicket, { symptom: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              {/* Symptom Checkboxes + Customer-Facing Fields */}
+              <div className="space-y-4 text-xs" key={selectedTicket.id}>
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                  <div className="mb-2 text-xs font-bold text-slate-800">
+                    故障現象勾選 &amp; Remark
+                  </div>
+                  <SymptomChecklistField
+                    value={selectedTicket.symptom}
+                    onCommit={(val) => updateTicketField(selectedTicket, { symptom: val })}
                   />
                 </div>
-                <div className="sm:col-span-2">
+
+                <div>
                   <label className="font-semibold text-slate-700">
-                    檢測結果與維修說明（會印在客戶收據）
+                    師傅檢查結果與維修說明（會印在客戶收據）
                   </label>
                   <textarea
                     rows={2}
@@ -686,91 +718,94 @@ export function TicketsView({
                       e.target.value !== selectedTicket.diagnosis &&
                       updateTicketField(selectedTicket, { diagnosis: e.target.value })
                     }
-                    placeholder="輸入檢測結果、更換零件說明..."
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-slate-700">外觀機況</label>
-                  <input
-                    type="text"
-                    defaultValue={selectedTicket.intake_condition}
-                    onBlur={(e) =>
-                      e.target.value !== selectedTicket.intake_condition &&
-                      updateTicketField(selectedTicket, { intake_condition: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-slate-700">隨附配件</label>
-                  <input
-                    type="text"
-                    defaultValue={selectedTicket.accessories}
-                    onBlur={(e) =>
-                      e.target.value !== selectedTicket.accessories &&
-                      updateTicketField(selectedTicket, { accessories: e.target.value })
-                    }
+                    placeholder="輸入檢查結果、更換零件說明..."
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
                   />
                 </div>
 
-                <div>
-                  <label className="font-semibold text-slate-700">對客報價（TWD）</label>
-                  <input
-                    type="number"
-                    min={0}
-                    defaultValue={selectedTicket.quoted_amount}
-                    onBlur={(e) => {
-                      const val = Number(e.target.value) || 0;
-                      if (val !== selectedTicket.quoted_amount) {
-                        updateTicketField(selectedTicket, { quoted_amount: val });
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+                    <ChipChecklistField
+                      label="收機外觀"
+                      presets={CONDITION_PRESETS}
+                      value={selectedTicket.intake_condition}
+                      placeholder="其他外觀 Remark"
+                      onCommit={(val) =>
+                        updateTicketField(selectedTicket, { intake_condition: val })
                       }
-                    }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
+                    />
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+                    <ChipChecklistField
+                      label="隨附配件"
+                      presets={ACCESSORY_PRESETS}
+                      value={selectedTicket.accessories}
+                      placeholder="其他配件補充"
+                      onCommit={(val) => updateTicketField(selectedTicket, { accessories: val })}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="font-semibold text-slate-700">實收金額 / 保固天數</label>
-                  <div className="mt-1 flex gap-2">
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="font-semibold text-slate-700">對客報價（港幣 HK$）</label>
                     <input
                       type="number"
                       min={0}
-                      defaultValue={selectedTicket.final_amount}
+                      defaultValue={selectedTicket.quoted_amount}
                       onBlur={(e) => {
                         const val = Number(e.target.value) || 0;
-                        if (val !== selectedTicket.final_amount) {
-                          updateTicketField(selectedTicket, { final_amount: val });
+                        if (val !== selectedTicket.quoted_amount) {
+                          updateTicketField(selectedTicket, { quoted_amount: val });
                         }
                       }}
-                      placeholder="實收金額"
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
                     />
-                    <input
-                      type="number"
-                      min={0}
-                      defaultValue={selectedTicket.warranty_days}
-                      onBlur={(e) => {
-                        const val = Number(e.target.value) || 0;
-                        if (val !== selectedTicket.warranty_days) {
-                          updateTicketField(selectedTicket, { warranty_days: val });
-                        }
-                      }}
-                      title="保固天數"
-                      className="w-24 rounded-lg border border-slate-300 px-2.5 py-2"
-                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-slate-700">
+                      實收金額（HK$） / 保養日數
+                    </label>
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        defaultValue={selectedTicket.final_amount}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value) || 0;
+                          if (val !== selectedTicket.final_amount) {
+                            updateTicketField(selectedTicket, { final_amount: val });
+                          }
+                        }}
+                        placeholder="實收金額"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        defaultValue={selectedTicket.warranty_days}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value) || 0;
+                          if (val !== selectedTicket.warranty_days) {
+                            updateTicketField(selectedTicket, { warranty_days: val });
+                          }
+                        }}
+                        title="保養日數"
+                        className="w-24 rounded-lg border border-slate-300 px-2.5 py-2"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Quick Copy Customer Messages */}
               <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 text-xs">
-                <span className="font-semibold text-slate-700">一鍵複製通知話術：</span>
+                <span className="font-semibold text-slate-700">一鍵複製 WhatsApp 話術：</span>
                 {(
                   [
                     ['quote', '報價通知'],
-                    ['ready', '通知取件'],
-                    ['aftercare', '售後關懷'],
+                    ['ready', '通知取機'],
+                    ['aftercare', '售後問候'],
                   ] as const
                 ).map(([type, label]) => (
                   <button
@@ -806,7 +841,7 @@ export function TicketsView({
 
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="font-semibold text-amber-900">零件進貨成本（TWD）</label>
+                    <label className="font-semibold text-amber-900">零件來貨成本（HK$）</label>
                     <input
                       type="number"
                       min={0}
@@ -821,7 +856,7 @@ export function TicketsView({
                     />
                   </div>
                   <div>
-                    <label className="font-semibold text-amber-900">設備開機密碼 / PIN 提示</label>
+                    <label className="font-semibold text-amber-900">Windows 開機密碼 / PIN</label>
                     <input
                       type="text"
                       defaultValue={selectedTicket.device_password_hint}
@@ -833,7 +868,7 @@ export function TicketsView({
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="font-semibold text-amber-900">工程師交接 / 內部備註</label>
+                    <label className="font-semibold text-amber-900">師傅交接 / 內部備註</label>
                     <textarea
                       rows={2}
                       defaultValue={selectedTicket.internal_notes}

@@ -155,7 +155,7 @@ export function DashboardView({
             type="text"
             value={quickQuery}
             onChange={(e) => setQuickQuery(e.target.value)}
-            placeholder="例如：0912、陳志明、WO-..."
+            placeholder="例如：9123、陳志明、WO-..."
             className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-500 focus:bg-white focus:outline-none"
           />
         </div>
@@ -239,7 +239,7 @@ export function DashboardView({
             <Wrench className="h-4 w-4 text-blue-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{activeTickets.length}</div>
-          <div className="mt-1 text-xs text-slate-500">待檢測 / 報價 / 維修 / 待取件</div>
+          <div className="mt-1 text-xs text-slate-500">待檢查 / 報價 / 維修 / 待取機</div>
         </div>
 
         <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm">
@@ -248,16 +248,16 @@ export function DashboardView({
             <Clock className="h-4 w-4 text-amber-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-amber-900">{staleQuotes.length}</div>
-          <div className="mt-1 text-xs text-amber-700">建議主動聯繫詢問意願</div>
+          <div className="mt-1 text-xs text-amber-700">建議主動聯絡客人確認</div>
         </div>
 
         <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-medium text-orange-800">
-            <span>待取件超過 7 天</span>
+            <span>待取機超過 7 日</span>
             <PackageCheck className="h-4 w-4 text-orange-600" />
           </div>
           <div className="mt-2 text-2xl font-bold text-orange-900">{stalePickups.length}</div>
-          <div className="mt-1 text-xs text-orange-700">提醒客戶盡快領取設備</div>
+          <div className="mt-1 text-xs text-orange-700">提醒客人盡快過嚟取機</div>
         </div>
 
         <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-sm">

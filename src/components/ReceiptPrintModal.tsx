@@ -64,12 +64,12 @@ export function ReceiptPrintModal({
           <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">{shopName}</h1>
-              <p className="mt-1 text-sm text-slate-600">維修收件 / 取件憑證</p>
-              {shopPhone && <p className="text-sm text-slate-600">服務電話：{shopPhone}</p>}
+              <p className="mt-1 text-sm text-slate-600">電腦維修收機 / 取機憑證</p>
+              {shopPhone && <p className="text-sm text-slate-600">門市電話 / WhatsApp：{shopPhone}</p>}
             </div>
             <div className="text-right text-sm">
               <div className="font-mono text-base font-bold">{ticket.ticket_no}</div>
-              <div className="mt-1 text-slate-600">收件時間：{formatDateTime(ticket.created_at)}</div>
+              <div className="mt-1 text-slate-600">收機時間：{formatDateTime(ticket.created_at)}</div>
               <div className="text-slate-600">狀態：{TICKET_STATUS_META[ticket.status].label}</div>
             </div>
           </div>
@@ -130,8 +130,8 @@ export function ReceiptPrintModal({
 
           <div className="mt-5 flex items-center justify-between rounded-lg bg-slate-100 p-4">
             <div className="text-sm">
-              <div>維修保固期：{ticket.warranty_days} 天（僅限本次維修項目）</div>
-              <div className="text-xs text-slate-600">承辦人員：{ticket.assigned_staff_name || '門市人員'}</div>
+              <div>維修保養期：{ticket.warranty_days} 日（僅限本次維修項目）</div>
+              <div className="text-xs text-slate-600">負責人員：{ticket.assigned_staff_name || '門市職員'}</div>
             </div>
             <div className="text-right">
               <div className="text-xs text-slate-600">
@@ -143,10 +143,10 @@ export function ReceiptPrintModal({
 
           <div className="mt-8 grid grid-cols-2 gap-8 pt-4 text-xs text-slate-600">
             <div>
-              <div className="mb-8">重要提醒：送修前請自行備份重要資料，維修過程可能因硬體損壞導致資料遺失，本店不負資料保存責任。超過 30 日未取件將酌收保管費。</div>
+              <div className="mb-8">重要提示：送修前請自行備份重要資料，維修過程如因硬件故障引致資料遺失，本店恕不負責。通知取機起計超過 30 日未領取將酌收存倉費或作棄置處理。</div>
             </div>
             <div className="flex flex-col justify-end">
-              <div className="border-t border-slate-400 pt-2 text-center">客戶確認簽名</div>
+              <div className="border-t border-slate-400 pt-2 text-center">客戶確認簽署</div>
             </div>
           </div>
         </div>
