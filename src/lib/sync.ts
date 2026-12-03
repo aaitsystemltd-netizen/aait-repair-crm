@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getMetaValue, localDb, setMetaValue } from '../db/localDb';
 import type { SyncTableName } from '../types/crm';
 import { getSupabaseClient } from './supabase';
@@ -9,6 +10,8 @@ const TABLE_SYNC_ORDER: SyncTableName[] = [
   'crm_interactions',
 ];
 
+const DEMO_STAFF_ID = '00000000-0000-0000-0000-000000000001';
+
 export interface SyncResult {
   status: 'ok' | 'offline' | 'unauthenticated' | 'unconfigured' | 'partial_error';
   pushedCount: number;
@@ -18,6 +21,66 @@ export interface SyncResult {
 }
 
 let activeSyncPromise: Promise<SyncResult> | null = null;
+
+function sanitizeStaffRefs(
+  payload: Record<string, unknown>,
+  currentUserId: string,
+): Record<string, unknown> {
+  const copy = { ...payload };
+  for (const field of ['created_by', 'assigned_staff_id', 'staff_id'] as const) {
+    if (copy[field] === DEMO_STAFF_ID) {
+      copy[field] = currentUserId;
+    }
+  }
+  return copy;
+}
+
+/**
+ * 若子表 (devices / repair_tickets / crm_interactions) 遇上外鍵不存在錯誤，
+ * 自動從本機 IndexedDB 補推父表資料 (customer / device / ticket) 至 Supabase。
+ */
+async function ensureLocalParentsPushed(
+  supabase: SupabaseClient,
+  table: SyncTableName,
+  payload: Record<string, unknown>,
+  currentUserId: string,
+): Promise<void> {
+  if (table === 'customers') return;
+
+  const customerId = typeof payload.customer_id === 'string' ? payload.customer_id : '';
+  if (customerId) {
+    const customer = await localDb.customers.get(customerId);
+    if (customer) {
+      await supabase
+        .from('customers')
+        .upsert(sanitizeStaffRefs(customer as unknown as Record<string, unknown>, currentUserId), {
+          onConflict: 'id',
+        });
+    }
+  }
+
+  const deviceId = typeof payload.device_id === 'string' ? payload.device_id : '';
+  if (deviceId) {
+    const device = await localDb.devices.get(deviceId);
+    if (device) {
+      await supabase
+        .from('devices')
+        .upsert(device as unknown as Record<string, unknown>, { onConflict: 'id' });
+    }
+  }
+
+  const ticketId = typeof payload.ticket_id === 'string' ? payload.ticket_id : '';
+  if (ticketId) {
+    const ticket = await localDb.repair_tickets.get(ticketId);
+    if (ticket) {
+      await supabase
+        .from('repair_tickets')
+        .upsert(sanitizeStaffRefs(ticket as unknown as Record<string, unknown>, currentUserId), {
+          onConflict: 'id',
+        });
+    }
+  }
+}
 
 /**
  * 執行雙向離線同步：先依父子表順序推播本機佇列至 Supabase，再增量拉取遠端最新資料
@@ -51,6 +114,7 @@ async function runSync(): Promise<SyncResult> {
     };
   }
 
+  const currentUserId = sessionData.session.user.id;
   const errors: string[] = [];
   let pushedCount = 0;
   let pulledCount = 0;
@@ -64,9 +128,17 @@ async function runSync(): Promise<SyncResult> {
   });
 
   for (const item of queueItems) {
-    const { error } = await supabase
+    const sanitized = sanitizeStaffRefs(item.payload, currentUserId);
+    let { error } = await supabase
       .from(item.table)
-      .upsert(item.payload, { onConflict: 'id' });
+      .upsert(sanitized, { onConflict: 'id' });
+
+    // Self-heal missing parent records created in local demo / sample seed
+    if (error && (error.code === '23503' || error.message.includes('foreign key constraint'))) {
+      await ensureLocalParentsPushed(supabase, item.table, sanitized, currentUserId);
+      const retry = await supabase.from(item.table).upsert(sanitized, { onConflict: 'id' });
+      error = retry.error;
+    }
 
     if (error) {
       errors.push(`[${item.table}] ${error.message}`);
@@ -103,7 +175,6 @@ async function runSync(): Promise<SyncResult> {
     }
 
     if (data && data.length > 0) {
-      // Do not overwrite records that still have unsent local changes
       const safeRows = data.filter((row) => !pendingKeys.has(`${table}:${String(row.id)}`));
       if (safeRows.length > 0) {
         await localDb.table(table).bulkPut(safeRows);

@@ -129,7 +129,11 @@ export async function exportBackupJson(): Promise<string> {
 /**
  * 載入範例測試資料（僅當資料庫為空或使用者主動觸發時使用）
  */
-export async function seedSampleData(staffId: string | null, staffName: string): Promise<void> {
+export async function seedSampleData(
+  staffId: string | null,
+  staffName: string,
+  queueSync = false,
+): Promise<void> {
   const count = await localDb.customers.count();
   if (count > 0) return;
 
@@ -264,11 +268,11 @@ export async function seedSampleData(staffId: string | null, staffName: string):
     updated_at: ts,
   };
 
-  await saveAndQueue('customers', c1, false);
-  await saveAndQueue('customers', c2, false);
-  await saveAndQueue('devices', d1, false);
-  await saveAndQueue('devices', d2, false);
-  await saveAndQueue('repair_tickets', t1, false);
-  await saveAndQueue('repair_tickets', t2, false);
-  await saveAndQueue('crm_interactions', i1, false);
+  await saveAndQueue('customers', c1, queueSync);
+  await saveAndQueue('customers', c2, queueSync);
+  await saveAndQueue('devices', d1, queueSync);
+  await saveAndQueue('devices', d2, queueSync);
+  await saveAndQueue('repair_tickets', t1, queueSync);
+  await saveAndQueue('repair_tickets', t2, queueSync);
+  await saveAndQueue('crm_interactions', i1, queueSync);
 }

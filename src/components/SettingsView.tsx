@@ -13,6 +13,7 @@ import {
 import {
   exportBackupJson,
   getMetaValue,
+  localDb,
   seedSampleData,
   setMetaValue,
 } from '../db/localDb';
@@ -85,8 +86,14 @@ export function SettingsView({
   };
 
   const handleSeedDemo = async () => {
-    await seedSampleData(staff.id, staff.full_name);
+    await seedSampleData(staff.id, staff.full_name, authMode === 'supabase');
     setNotice('已確認並載入範例資料（若已有資料則不覆蓋）。');
+  };
+
+  const handleDiscardQueueItem = async (id: number | undefined) => {
+    if (id === undefined) return;
+    await localDb.sync_queue.delete(id);
+    setNotice('已從待同步佇列移除該項目。');
   };
 
   return (
@@ -144,13 +151,22 @@ export function SettingsView({
           {syncQueue.length > 0 && (
             <div className="mt-3 max-h-48 overflow-y-auto rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
               <div className="font-semibold text-amber-900">待推送變更清單：</div>
-              <ul className="mt-1.5 space-y-1">
+              <ul className="mt-1.5 space-y-1.5">
                 {syncQueue.map((q) => (
-                  <li key={q.id} className="text-amber-800">
-                    • [{q.table}] {q.record_id.slice(0, 8)}…
-                    {q.last_error && (
-                      <span className="ml-1 text-rose-700">（錯誤：{q.last_error}）</span>
-                    )}
+                  <li key={q.id} className="flex items-start justify-between gap-2 text-amber-800">
+                    <div>
+                      • [{q.table}] {q.record_id.slice(0, 8)}…
+                      {q.last_error && (
+                        <span className="ml-1 text-rose-700">（錯誤：{q.last_error}）</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDiscardQueueItem(q.id)}
+                      className="shrink-0 rounded border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+                    >
+                      移除
+                    </button>
                   </li>
                 ))}
               </ul>
