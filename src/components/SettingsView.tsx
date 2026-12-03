@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Database,
   Download,
+  FileSpreadsheet,
   LogOut,
   RefreshCw,
   Server,
@@ -15,6 +16,7 @@ import {
   seedSampleData,
   setMetaValue,
 } from '../db/localDb';
+import { exportFullCrmExcel } from '../lib/exportExcel';
 import { formatDateTime } from '../lib/format';
 import { getSupabaseConfig, saveRuntimeSupabaseConfig } from '../lib/supabase';
 import { STAFF_ROLE_META, type StaffProfile, type SyncQueueItem } from '../types/crm';
@@ -75,6 +77,11 @@ export function SettingsView({
     a.download = `aait-crm-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadExcel = async () => {
+    await exportFullCrmExcel();
+    setNotice('已匯出完整 CRM Excel (.xlsx) 報表（含工單與毛利、客戶總檔、設備清單、CRM 跟進紀錄）。');
   };
 
   const handleSeedDemo = async () => {
@@ -160,6 +167,14 @@ export function SettingsView({
             即使長時間離線，也能隨時匯出完整本機 IndexedDB 資料為 JSON 檔留底。
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadExcel}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              匯出完整 CRM Excel (.xlsx)
+            </button>
             <button
               type="button"
               onClick={handleDownloadBackup}

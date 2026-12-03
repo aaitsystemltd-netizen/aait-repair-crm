@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FileSpreadsheet,
   Lock,
   Plus,
   Printer,
@@ -10,6 +11,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { generateTicketNo, newId, nowIso, saveAndQueue } from '../db/localDb';
+import { exportTicketsExcel } from '../lib/exportExcel';
 import {
   buildCustomerMessage,
   formatCurrency,
@@ -500,18 +502,29 @@ export function TicketsView({
         {/* Left Tickets List */}
         <div className="space-y-3 lg:col-span-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-900">
                 維修工單（{filteredTickets.length}）
               </h2>
-              <button
-                type="button"
-                onClick={() => setShowNewTicket(true)}
-                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                新收機開單
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => exportTicketsExcel(filteredTickets, customers, devices)}
+                  title="將目前篩選工單匯出為 Excel (.xlsx)"
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  匯出 Excel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNewTicket(true)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  新收機開單
+                </button>
+              </div>
             </div>
 
             <div className="relative mt-3">
